@@ -25,5 +25,6 @@ Final project for the [Building AI](https://buildingai.elementsofai.com/) course
 
 ## 2026-12-19 · 访问方式更新
 
-- index.html 第 451 行起的 `networkMode(t)` 与 `networkBadge(t)` 给资源标注大陆访问参考。直连表示站内或通常可直接访问，先试直连表示情况不确定，可能需 VPN 表示访问受限风险较高。没有逐条进行大陆多运营商实测，地区和账号限制仍可能适用。
-- 第 486 行资源使用 `target="_blank" rel="noopener noreferrer"`。浏览器决定新标签或独立窗口，回弹与打开同步，站内筛选仍留在原页。
+- index.html 的 `networkMode(t)` 与 `networkBadge(t)` 给资源标注能否在中国大陆直接打开，只有两档：直连=可直接访问，需 VPN=通常无法直接访问。判定按访问域名的 `vpnHosts` 名单（Google、OpenAI、Claude、Meta、Grok、Poe、Hugging Face、Midjourney、Perplexity、Character.AI、Suno、You 等），命中标 VPN，其余标直连。没有逐条进行大陆多运营商实测，线路、地区与账号限制仍可能适用。
+- 资源卡片与页脚外链使用 `target="_blank" rel="noopener noreferrer"`。浏览器决定新标签或独立窗口，筛选仍留在原页。
+- 2026-12-20 由三档（直连/先试直连/可能需 VPN）简化为两档，去掉先试直连。

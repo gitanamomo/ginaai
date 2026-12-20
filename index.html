@@ -89,8 +89,6 @@ footer{justify-content:center;gap:18px;font-size:13px;color:var(--muted);padding
 .net:before{content:"";width:6px;height:6px;border-radius:100%;background:#25a778}
 .net.vpn{color:#62449c;background:#f2ebff;border-color:#d5c4fc}
 .net.vpn:before{background:#9266e1}
-.net.try{color:#83500d;background:#fff4d7;border-color:#f1d592}
-.net.try:before{background:#d79320}
 @media(max-width:375px){.net{padding:3px 5px;gap:3px}}
 footer>span{width:100%;text-align:center}
 </style>
@@ -113,7 +111,7 @@ footer>span{width:100%;text-align:center}
 <div class="row"><h2></h2><span id="count" aria-live="polite"></span><select id="filter" aria-label="筛选"></select></div>
 <div id="grid"></div>
 <div id="empty" hidden><span></span><button>查看全部</button></div>
-<footer><span>中国大陆网络参考 · 实际访问受线路和平台地区政策影响</span>© Gina AI <a target="_blank" rel="noopener noreferrer" href="index_archive_bd240de.html">原版存档</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/gitanamomo/ginaai/blob/main/AUDIT.md">审计记录</a><a target="_blank" rel="noopener noreferrer" href="assets/LICENSE.txt">Fluent Emoji © Microsoft</a></footer>
+<footer><span>网络标注：直连=中国大陆可直接打开，需 VPN=通常无法直接访问</span>© Gina AI <a target="_blank" rel="noopener noreferrer" href="index_archive_bd240de.html">原版存档</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/gitanamomo/ginaai/blob/main/AUDIT.md">审计记录</a><a target="_blank" rel="noopener noreferrer" href="assets/LICENSE.txt">Fluent Emoji © Microsoft</a></footer>
 <button id="top" hidden aria-label="返回顶部">↑</button>
 </main>
 <script>
@@ -444,22 +442,20 @@ function switchTab(next){
  const cats=Object.keys(CATEGORIES).filter((key,i)=>tab==='fav'?all.some(t=>state.favorites.has(t.id)&&t.cat===key):learn===(i>=10));
  $('.filters').innerHTML='<button data-cat="all">'+icon('tools')+'全部</button>'+cats.map(c=>`<button data-cat="${c}"><img alt="" src="assets/${pics[Object.keys(CATEGORIES).indexOf(c)]}.webp">${CATEGORIES[c].label}</button>`).join('');
  $('.filters').scrollLeft=0;
- filter.innerHTML='<option value="">全部筛选</option><option value="direct">直连</option><option value="try">先试直连</option><option value="vpn">可能需 VPN</option><option value="china">国内平台</option><option value="global">海外平台</option>'+(learn?'':'<option value="free">有免费版</option>')+(tab==='tools'?'<option value="rec">收藏推荐</option>':'');
+ filter.innerHTML='<option value="">全部筛选</option><option value="direct">直连</option><option value="vpn">需 VPN</option><option value="china">国内平台</option><option value="global">海外平台</option>'+(learn?'':'<option value="free">有免费版</option>')+(tab==='tools'?'<option value="rec">收藏推荐</option>':'');
  render();
 }
-// 以访问域名校正地区字段，平台所属地区并不决定可达性。
-const vpnHosts=new Set('chatgpt.com openai.com claude.ai claude.com google.com google meta.ai grok.com poe.com huggingface.co midjourney.com perplexity.ai character.ai'.split(' '));
+// 按访问域名判断中国大陆能否直接打开：命中受限域名标 VPN，其余标直连。
+const vpnHosts='chatgpt.com openai.com claude.ai claude.com google.com jules.google kaggle.com meta.ai grok.com poe.com huggingface.co midjourney.com perplexity.ai character.ai you.com suno.com elevenlabs.io udio.com'.split(' ');
 function networkMode(t){
  const host=new URL(t.url).hostname;
- if([...vpnHosts].some(h=>host===h||host.endsWith('.'+h)))return 'vpn';
- if(host==='github.com'||host==='klingai.com')return 'try';
- return t.region==='china'?'direct':'try';
+ return vpnHosts.some(h=>host===h||host.endsWith('.'+h))?'vpn':'direct';
 }
 
 function networkBadge(t){
  const mode=networkMode(t);
- const label={direct:'直连',try:'先试直连',vpn:'可能需 VPN'}[mode];
- return `<span class="net ${mode}" title="中国大陆网络访问参考，实际以当地网络及平台地区政策为准">${label}</span>`;
+ const label={direct:'直连',vpn:'需 VPN'}[mode];
+ return `<span class="net ${mode}" title="中国大陆能否直接打开：直连=可直接访问，需 VPN=通常无法直接访问">${label}</span>`;
 }
 function render(){
  const term=q.value.trim().toLowerCase(),preset=filter.value;
