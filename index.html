@@ -84,6 +84,15 @@ footer{justify-content:center;gap:18px;font-size:13px;color:var(--muted);padding
 @media(max-width:760px){header{height:108px;align-items:flex-start;padding-top:14px}.brand{font-size:23px}.brand img{width:37px}nav{bottom:0;gap:25px;font-size:15px}.actions button,.actions button:last-child{width:36px;height:36px}.hero{padding:30px 0}.hero p{font-size:13px;letter-spacing:0;margin:18px 0}.decor{height:46%;width:17%;top:4%}.decor img,.right img{width:85%;left:8%}.decor svg{display:none}h1{font-size:7.2vw;-webkit-text-stroke:1px}h1 span svg{height:14px;bottom:-6px}form{height:54px;padding-left:14px;gap:7px}form button{height:39px;font-size:14px;padding:0 14px}.filters{justify-content:flex-start;flex-wrap:nowrap;overflow:auto;padding:4px 3px 8px;scrollbar-width:none}.filters button{padding:8px 13px}.row{margin:16px 0 24px;padding-top:18px;gap:6px}h2{font-size:18px}select{font-size:13px;padding:6px}#count{font-size:12px}#grid{grid-template-columns:1fr;gap:28px;max-width:480px;margin:auto}article a{min-height:153px;gap:14px}article strong{font-size:20px}article img{max-width:29%}article{--tilt:-1deg}footer{gap:10px}}
 @media(max-width:365px){article strong{font-size:17px}article a{gap:9px}article .meta{left:30%;right:10px;gap:4px}nav{gap:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+
+.net{position:absolute;bottom:15px;left:14.5%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:#e1f8ee;color:#12634b;border:1px solid #b3e6d2;padding:3px 8px;border-radius:16px;font:650 11px/1.35 "Avenir Next","PingFang SC",sans-serif;box-shadow:0 2px 4px #53384012}
+.net:before{content:"";width:6px;height:6px;border-radius:100%;background:#25a778}
+.net.vpn{color:#62449c;background:#f2ebff;border-color:#d5c4fc}
+.net.vpn:before{background:#9266e1}
+.net.try{color:#83500d;background:#fff4d7;border-color:#f1d592}
+.net.try:before{background:#d79320}
+@media(max-width:375px){.net{padding:3px 5px;gap:3px}}
+footer>span{width:100%;text-align:center}
 </style>
 </head>
 <body>
@@ -104,7 +113,7 @@ footer{justify-content:center;gap:18px;font-size:13px;color:var(--muted);padding
 <div class="row"><h2></h2><span id="count" aria-live="polite"></span><select id="filter" aria-label="筛选"></select></div>
 <div id="grid"></div>
 <div id="empty" hidden><span></span><button>查看全部</button></div>
-<footer>© Gina AI <a href="index_archive_bd240de.html">原版存档</a><a href="https://github.com/gitanamomo/ginaai/blob/main/AUDIT.md">审计记录</a><a href="assets/LICENSE.txt">Fluent Emoji © Microsoft</a></footer>
+<footer><span>中国大陆网络参考 · 实际访问受线路和平台地区政策影响</span>© Gina AI <a target="_blank" rel="noopener noreferrer" href="index_archive_bd240de.html">原版存档</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/gitanamomo/ginaai/blob/main/AUDIT.md">审计记录</a><a target="_blank" rel="noopener noreferrer" href="assets/LICENSE.txt">Fluent Emoji © Microsoft</a></footer>
 <button id="top" hidden aria-label="返回顶部">↑</button>
 </main>
 <script>
@@ -425,7 +434,7 @@ const state={favorites:new Set()};
 try{for(const id of JSON.parse(read('ginaai_favs_v2')||'[]'))state.favorites.add(id==='hailuo'?'minimax-video':id)}catch{}
 const labels={tools:'全部工具',learn:'免费学习',fav:'我的收藏'};
 const pics='speech_balloon magnifying_glass_tilted_left artist_palette clapper_board laptop musical_notes briefcase pencil robot toolbox seedling graduation_cap books'.split(' ');
-let tab,category,similar,shown=[],pending=false;
+let tab,category,similar,shown=[];
 function switchTab(next){
  tab=next;category='all';similar=null;q.value='';
  tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
@@ -435,14 +444,28 @@ function switchTab(next){
  const cats=Object.keys(CATEGORIES).filter((key,i)=>tab==='fav'?all.some(t=>state.favorites.has(t.id)&&t.cat===key):learn===(i>=10));
  $('.filters').innerHTML='<button data-cat="all">'+icon('tools')+'全部</button>'+cats.map(c=>`<button data-cat="${c}"><img alt="" src="assets/${pics[Object.keys(CATEGORIES).indexOf(c)]}.webp">${CATEGORIES[c].label}</button>`).join('');
  $('.filters').scrollLeft=0;
- filter.innerHTML='<option value="">全部筛选</option><option value="china">国内平台</option><option value="global">海外平台</option>'+(learn?'':'<option value="free">有免费版</option>')+(tab==='tools'?'<option value="rec">收藏推荐</option>':'');
+ filter.innerHTML='<option value="">全部筛选</option><option value="direct">直连</option><option value="try">先试直连</option><option value="vpn">可能需 VPN</option><option value="china">国内平台</option><option value="global">海外平台</option>'+(learn?'':'<option value="free">有免费版</option>')+(tab==='tools'?'<option value="rec">收藏推荐</option>':'');
  render();
+}
+// 以访问域名校正地区字段，平台所属地区并不决定可达性。
+const vpnHosts=new Set('chatgpt.com openai.com claude.ai claude.com google.com google meta.ai grok.com poe.com huggingface.co midjourney.com perplexity.ai character.ai'.split(' '));
+function networkMode(t){
+ const host=new URL(t.url).hostname;
+ if([...vpnHosts].some(h=>host===h||host.endsWith('.'+h)))return 'vpn';
+ if(host==='github.com'||host==='klingai.com')return 'try';
+ return t.region==='china'?'direct':'try';
+}
+
+function networkBadge(t){
+ const mode=networkMode(t);
+ const label={direct:'直连',try:'先试直连',vpn:'可能需 VPN'}[mode];
+ return `<span class="net ${mode}" title="中国大陆网络访问参考，实际以当地网络及平台地区政策为准">${label}</span>`;
 }
 function render(){
  const term=q.value.trim().toLowerCase(),preset=filter.value;
  const base=tab==='fav'?all.filter(t=>state.favorites.has(t.id)):tab==='learn'?LEARN_DATA:TOOLS_DATA;
  shown=similar?findNearestTools(similar.id,6).map(r=>r.tool):preset==='rec'?getPersonalizedRecommendations(24).map(r=>r.tool):term&&tab==='tools'?all:base;
- shown=shown.filter(t=>(category==='all'||category===t.cat)&&(!preset||preset==='rec'||t.region===preset||(preset==='free'&&(t.price==='free'||LEARN_DATA.includes(t)))));
+ shown=shown.filter(t=>(category==='all'||category===t.cat)&&(!preset||preset==='rec'||t.region===preset||networkMode(t)===preset||(preset==='free'&&(t.price==='free'||LEARN_DATA.includes(t)))));
  if(term){
   const v=vectorizeQuery(term);
   shown=shown.map(t=>{
@@ -460,8 +483,8 @@ function render(){
  $('#random').disabled=!shown.length;
  grid.innerHTML=shown.map((t,i)=>`
  <article data-id="${t.id}">
-  <a href="${t.url}" rel="noreferrer"><img src="assets/${t.icon}.webp" alt="" loading="${i<9?'eager':'lazy'}">
-  <span><strong>${t.name}</strong><small>${t.desc}</small></span></a>
+  <a href="${t.url}" target="_blank" rel="noopener noreferrer"><img src="assets/${t.icon}.webp" alt="" loading="${i<9?'eager':'lazy'}">
+  ${networkBadge(t)}<span><strong>${t.name}</strong><small>${t.desc}</small></span></a>
   <button data-fav aria-label="收藏 ${t.name}" aria-pressed="${state.favorites.has(t.id)}">${icon('heart')}</button>
   <div class="meta"><span>${CATEGORIES[t.cat].label}</span>${t.price==='free'?'有免费版':''}${TOOLS_DATA.includes(t)?'<button data-sim>找相似 ↗</button>':'免费学习'}</div>
  </article>`).join('');
@@ -489,9 +512,8 @@ grid.onclick=e=>{
  }else if(e.target.closest('[data-sim]')){
   switchTab('tools');similar=t;render();results();
  }else if(e.target.closest('a')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
-  e.preventDefault();if(pending)return;pending=true;
   a.classList.add('pop');
-  setTimeout(()=>{pending=false;a.classList.remove('pop');location.assign(t.url)},matchMedia('(prefers-reduced-motion: reduce)').matches?0:340);
+  setTimeout(()=>a.classList.remove('pop'),340);
  }
 };
 $('#random').onclick=()=>{const a=grid.children[Math.floor(Math.random()*shown.length)];if(a){a.scrollIntoView({block:'center'});a.querySelector('a').focus({preventScroll:true});a.classList.add('pop');setTimeout(()=>a.classList.remove('pop'),400)}};
